@@ -1,0 +1,103 @@
+1
+00:00:01,000 --> 00:00:08,000
+Assalamualaikum warahmatullahi wabarakatuh. Perkenalkan saya Ilman, NIM 231091750030, kelas 06SISE001.
+
+2
+00:00:08,000 --> 00:00:16,000
+Video ini adalah demo Project UAS Pemrograman Web 2 dengan dosen pengampu Bapak Leo Sandy, S.Kom., M.Kom.
+
+3
+00:00:16,000 --> 00:00:24,000
+Aplikasi SIWARGA RT 009 merupakan sistem multi-user dengan role Admin Pengurus RT dan Role Warga (Kepala Keluarga).
+
+4
+00:00:25,000 --> 00:00:35,000
+Ini adalah halaman awal aplikasi untuk Perum Puri Delta Kiara RT 009 / RW 006, Kel. Kiara, Kec. Walantaka, Kota Serang.
+
+5
+00:00:35,000 --> 00:00:45,000
+Di bagian tengah ditampilkan ringkasan alur layanan: registrasi kepala keluarga, kelola data keluarga, dan pengaduan timeline.
+
+6
+00:00:45,000 --> 00:00:54,000
+Di bagian bawah tersedia tombol Masuk dan Daftar Warga agar pengguna bisa langsung memilih aksi.
+
+7
+00:00:55,000 --> 00:01:06,000
+Pada halaman Registrasi, Kepala Keluarga mendaftarkan akun baru dengan mengisi Nama, NIK, dan Nomor KK.
+
+8
+00:01:06,000 --> 00:01:18,000
+Sistem menerapkan validasi ketat: NIK dan Nomor KK wajib tepat 16 digit angka, serta Blok Rumah dan No. HP wajib diisi.
+
+9
+00:01:18,000 --> 00:01:29,000
+Setiap warga yang mendaftar otomatis mendapatkan role Warga dan langsung diarahkan ke dashboard.
+
+10
+00:01:30,000 --> 00:01:42,000
+Sekarang kita masuk menggunakan akun Warga (Kepala Keluarga) melalui halaman Login Laravel Breeze.
+
+11
+00:01:42,000 --> 00:01:56,000
+Di Dashboard Warga terdapat 4 kartu statistik pengaduan pribadi serta informasi ringkas Kepala Keluarga dan jumlah anggota.
+
+12
+00:01:56,000 --> 00:02:09,000
+Di bawahnya langsung tampil Timeline Progres Pengaduan Terbaru sehingga warga mudah membaca status laporannya.
+
+13
+00:02:10,000 --> 00:02:23,000
+Masuk ke menu Data Keluarga: di sini Kepala Keluarga dapat melakukan CRUD penuh untuk data anggota keluarganya.
+
+14
+00:02:23,000 --> 00:02:35,000
+Data anggota keluarga berelasi langsung dengan user Kepala Keluarga dan dilindungi otorisasi agar tidak bisa diakses warga lain.
+
+15
+00:02:35,000 --> 00:02:54,000
+Pada form Tambah Anggota Keluarga, input NIK 16 digit, hubungan keluarga, jenis kelamin, dan tanggal lahir tervalidasi otomatis.
+
+16
+00:02:55,000 --> 00:03:12,000
+Selanjutnya pada menu Pengaduan, warga dapat mencari laporan berdasarkan kode tiket, judul, lokasi, atau memfilter status.
+
+17
+00:03:12,000 --> 00:03:25,000
+Saat membuat pengaduan baru, warga mengisi judul, kategori, lokasi kejadian, isi laporan, dan foto bukti opsional maksimal 2 MB.
+
+18
+00:03:25,000 --> 00:03:34,000
+Sistem otomatis membuat kode tiket unik seperti ADU-202612-001 dan mencatat status awal Diajukan pada timeline.
+
+19
+00:03:35,000 --> 00:03:50,000
+Di halaman Detail Pengaduan, warga bisa membaca rincian laporan beserta Timeline Progres secara kronologis dari atas ke bawah.
+
+20
+00:03:50,000 --> 00:04:04,000
+Selama status masih Diajukan, warga masih dapat mengedit atau membatalkan laporan; jika sudah diproses, laporan terkunci.
+
+21
+00:04:05,000 --> 00:04:20,000
+Sekarang kita beralih ke sisi Role Admin (Pengurus RT 009). Di Dashboard Admin tampil rekap total seluruh pengaduan dan jumlah KK.
+
+22
+00:04:20,000 --> 00:04:39,000
+Pada detail pengaduan, Admin memiliki panel Tindak Lanjut Pengurus RT untuk mengubah status dan menulis catatan ke timeline warga.
+
+23
+00:04:40,000 --> 00:04:54,000
+Selain itu, Role Admin memiliki menu Data Warga & KK untuk melihat seluruh Kepala Keluarga yang terdaftar di RT 009.
+
+24
+00:04:54,000 --> 00:05:07,000
+Pengurus RT dapat membuka detail tiap Kartu Keluarga untuk memverifikasi daftar anggota keluarga yang sudah diinput warga.
+
+25
+00:05:08,000 --> 00:05:20,000
+Demikian demo aplikasi SIWARGA RT 009 dengan arsitektur multi-user Admin & Warga, CRUD lengkap, validasi, dan timeline pengaduan.
+
+26
+00:05:20,000 --> 00:05:29,000
+Terima kasih kepada Bapak Leo Sandy, S.Kom., M.Kom. atas bimbingannya. Wassalamualaikum warahmatullahi wabarakatuh.

@@ -1,0 +1,148 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AnggotaKeluarga;
+use App\Models\Pengaduan;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SipwagaFeatureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_warga_registration_validates_nik_and_no_kk_length(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Warga Test',
+            'nik' => '12345',
+            'no_kk' => '12345',
+            'blok_rumah' => 'Blok A1 No. 02',
+            'no_hp' => '08123456789',
+            'email' => 'wargatest@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors(['nik', 'no_kk']);
+        $this->assertGuest();
+    }
+
+    public function test_warga_can_crud_anggota_keluarga_and_cannot_access_others(): void
+    {
+        $warga1 = User::factory()->create(['role' => User::ROLE_WARGA]);
+        $warga2 = User::factory()->create(['role' => User::ROLE_WARGA]);
+
+        // Create
+        $this->actingAs($warga1)
+            ->post(route('anggota-keluarga.store'), [
+                'nik' => '3673045204880011',
+                'nama_lengkap' => 'Siti Aminah',
+                'hubungan_keluarga' => 'Istri',
+                'jenis_kelamin' => 'P',
+                'tanggal_lahir' => '1990-05-10',
+                'pekerjaan' => 'Ibu Rumah Tangga',
+            ])
+            ->assertRedirect(route('anggota-keluarga.index'));
+
+        $anggota = AnggotaKeluarga::first();
+        $this->assertNotNull($anggota);
+        $this->assertEquals($warga1->id, $anggota->user_id);
+
+        // Warga 2 cannot edit or delete Warga 1's family member
+        $this->actingAs($warga2)
+            ->get(route('anggota-keluarga.edit', $anggota))
+            ->assertForbidden();
+
+        $this->actingAs($warga2)
+            ->delete(route('anggota-keluarga.destroy', $anggota))
+            ->assertForbidden();
+
+        // Update
+        $this->actingAs($warga1)
+            ->put(route('anggota-keluarga.update', $anggota), [
+                'nik' => '3673045204880011',
+                'nama_lengkap' => 'Siti Aminah Updated',
+                'hubungan_keluarga' => 'Istri',
+                'jenis_kelamin' => 'P',
+                'tanggal_lahir' => '1990-05-10',
+                'pekerjaan' => 'Wiraswasta',
+            ])
+            ->assertRedirect(route('anggota-keluarga.index'));
+
+        $this->assertDatabaseHas('anggota_keluarga', [
+            'id' => $anggota->id,
+            'nama_lengkap' => 'Siti Aminah Updated',
+        ]);
+
+        // Delete
+        $this->actingAs($warga1)
+            ->delete(route('anggota-keluarga.destroy', $anggota))
+            ->assertRedirect(route('anggota-keluarga.index'));
+
+        $this->assertDatabaseMissing('anggota_keluarga', ['id' => $anggota->id]);
+    }
+
+    public function test_pengaduan_creation_and_admin_timeline_update(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $warga = User::factory()->create(['role' => User::ROLE_WARGA]);
+
+        // Warga creates pengaduan
+        $this->actingAs($warga)
+            ->post(route('pengaduan.store'), [
+                'judul' => 'Lampu Jalan Mati',
+                'kategori' => 'Penerangan Jalan',
+                'lokasi_kejadian' => 'Blok A2 No. 12',
+                'isi_laporan' => 'Lampu jalan mati total sejak semalam.',
+            ])
+            ->assertRedirect();
+
+        $pengaduan = Pengaduan::first();
+        $this->assertNotNull($pengaduan);
+        $this->assertEquals(Pengaduan::STATUS_DIAJUKAN, $pengaduan->status);
+        $this->assertCount(1, $pengaduan->timelines);
+
+        // Warga cannot update status
+        $this->actingAs($warga)
+            ->patch(route('pengaduan.update-status', $pengaduan), [
+                'status' => Pengaduan::STATUS_SELESAI,
+                'catatan' => 'Coba ubah sendiri',
+            ])
+            ->assertForbidden();
+
+        // Admin updates status -> timeline grows
+        $this->actingAs($admin)
+            ->patch(route('pengaduan.update-status', $pengaduan), [
+                'status' => Pengaduan::STATUS_DIPROSES,
+                'catatan' => 'Sedang dicek oleh pengurus RT 009.',
+            ])
+            ->assertRedirect(route('pengaduan.show', $pengaduan));
+
+        $pengaduan->refresh();
+        $this->assertEquals(Pengaduan::STATUS_DIPROSES, $pengaduan->status);
+        $this->assertCount(2, $pengaduan->timelines);
+
+        // Owner warga can still edit their own pengaduan, while other warga cannot
+        $this->actingAs($warga)
+            ->get(route('pengaduan.edit', $pengaduan))
+            ->assertOk();
+
+        $otherWarga = User::factory()->create(['role' => User::ROLE_WARGA]);
+        $this->actingAs($otherWarga)
+            ->get(route('pengaduan.edit', $pengaduan))
+            ->assertForbidden();
+
+        $this->actingAs($otherWarga)
+            ->delete(route('pengaduan.destroy', $pengaduan))
+            ->assertForbidden();
+
+        // Admin can delete any pengaduan
+        $this->actingAs($admin)
+            ->delete(route('pengaduan.destroy', $pengaduan))
+            ->assertRedirect(route('pengaduan.index'));
+
+        $this->assertDatabaseMissing('pengaduan', ['id' => $pengaduan->id]);
+    }
+}
