@@ -5,7 +5,7 @@
                 <!-- Logo / Brand -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="flex flex-col">
-                        <span class="font-bold text-gray-900 text-base leading-tight">SIPWAGA RT 009</span>
+                        <span class="font-bold text-gray-900 text-base leading-tight">SIWARGA RT 009</span>
                         <span class="text-[11px] text-gray-500">Perum Puri Delta Kiara</span>
                     </a>
                 </div>
