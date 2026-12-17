@@ -12,6 +12,12 @@
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
+            @if(session('success'))
+                <div class="px-4 py-3 bg-green-100 border border-green-300 text-green-800 rounded text-sm">
+                    {{ session('success') }}
+                </div>
+            @endif
+
             <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
                 <form method="GET" action="{{ route('warga.index') }}" class="flex flex-col sm:flex-row gap-3">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, blok rumah, NIK, atau No. KK..." class="flex-1 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm" />
@@ -31,6 +37,7 @@
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead class="bg-gray-50">
                             <tr>
+                                <th class="px-4 py-3 text-left font-medium text-gray-600">No</th>
                                 <th class="px-4 py-3 text-left font-medium text-gray-600">Nama Kepala Keluarga</th>
                                 <th class="px-4 py-3 text-left font-medium text-gray-600">Blok Rumah</th>
                                 <th class="px-4 py-3 text-left font-medium text-gray-600">NIK / No. KK</th>
@@ -43,6 +50,7 @@
                         <tbody class="divide-y divide-gray-200 bg-white">
                             @forelse($warga as $item)
                                 <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ $warga->firstItem() + $loop->index }}</td>
                                     <td class="px-4 py-3 font-medium text-gray-900">
                                         {{ $item->name }}
                                         <span class="block text-xs text-gray-500">{{ $item->email }}</span>
@@ -55,15 +63,23 @@
                                     <td class="px-4 py-3 text-gray-700">{{ $item->no_hp ?? '-' }}</td>
                                     <td class="px-4 py-3 text-center text-gray-700">{{ $item->anggota_keluarga_count }}</td>
                                     <td class="px-4 py-3 text-center text-gray-700">{{ $item->pengaduan_count }}</td>
-                                    <td class="px-4 py-3 text-right">
+                                    <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
                                         <a href="{{ route('warga.show', $item) }}" class="text-blue-600 hover:underline font-medium">
-                                            Detail KK &rarr;
+                                            Detail KK
                                         </a>
+                                        <a href="{{ route('warga.edit', $item) }}" class="text-gray-600 hover:underline">
+                                            Edit
+                                        </a>
+                                        <form action="{{ route('warga.destroy', $item) }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus data warga ini beserta anggota keluarga dan pengaduannya?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:underline font-medium">Hapus</button>
+                                        </form>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <td colspan="8" class="px-4 py-8 text-center text-gray-500">
                                         Belum ada warga terdaftar.
                                     </td>
                                 </tr>

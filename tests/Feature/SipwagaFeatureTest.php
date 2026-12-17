@@ -145,4 +145,51 @@ class SipwagaFeatureTest extends TestCase
 
         $this->assertDatabaseMissing('pengaduan', ['id' => $pengaduan->id]);
     }
+
+    public function test_admin_can_edit_update_and_delete_warga(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $warga = User::factory()->create([
+            'role' => User::ROLE_WARGA,
+            'name' => 'Joko Susilo',
+            'nik' => '3673041508850091',
+            'no_kk' => '3673041508120091',
+            'blok_rumah' => 'Blok C1 No. 01',
+            'no_hp' => '081234567890',
+        ]);
+
+        // Warga cannot access admin edit/update/delete routes
+        $this->actingAs($warga)->get(route('warga.edit', $warga))->assertForbidden();
+        $this->actingAs($warga)->delete(route('warga.destroy', $warga))->assertForbidden();
+
+        // Admin can view edit page and update warga
+        $this->actingAs($admin)
+            ->get(route('warga.edit', $warga))
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->put(route('warga.update', $warga), [
+                'name' => 'Joko Susilo Updated',
+                'nik' => $warga->nik,
+                'no_kk' => $warga->no_kk,
+                'blok_rumah' => 'Blok C1 No. 02',
+                'no_hp' => '081299998888',
+                'email' => $warga->email,
+            ])
+            ->assertRedirect(route('warga.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $warga->id,
+            'name' => 'Joko Susilo Updated',
+            'blok_rumah' => 'Blok C1 No. 02',
+            'no_hp' => '081299998888',
+        ]);
+
+        // Admin can delete warga
+        $this->actingAs($admin)
+            ->delete(route('warga.destroy', $warga))
+            ->assertRedirect(route('warga.index'));
+
+        $this->assertDatabaseMissing('users', ['id' => $warga->id]);
+    }
 }

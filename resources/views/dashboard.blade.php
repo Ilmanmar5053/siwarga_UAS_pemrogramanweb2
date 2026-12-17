@@ -90,8 +90,8 @@
 
                 <div class="p-6 space-y-6">
                     @forelse($pengaduanTerbaru as $item)
-                        <div class="border border-gray-200 rounded-lg p-4">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                        <div class="border border-gray-200 rounded-lg p-4" @if($user->isAdmin()) x-data="{ open: false }" @endif>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2{{ $user->isAdmin() ? '' : ' pb-3 border-b border-gray-100' }}" @if($user->isAdmin()) :class="{ 'pb-3 border-b border-gray-100': open }" @endif>
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap text-xs">
                                         <span class="font-semibold text-gray-600">{{ $item->kode_tiket }}</span>
@@ -112,13 +112,23 @@
                                         @endif
                                     </p>
                                 </div>
-                                <a href="{{ route('pengaduan.show', $item) }}" class="text-xs font-medium text-blue-600 hover:underline shrink-0">
-                                    Detail Lengkap &rarr;
-                                </a>
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <a href="{{ route('pengaduan.show', $item) }}" class="text-xs font-medium text-blue-600 hover:underline">
+                                        Detail Lengkap &rarr;
+                                    </a>
+                                    @if($user->isAdmin())
+                                        <button type="button" @click="open = !open" class="inline-flex items-center gap-1 px-2 py-1 text-xs text-gray-600 border border-gray-300 rounded hover:bg-gray-50" :aria-expanded="open.toString()">
+                                            <span x-text="open ? 'Tutup' : 'Timeline ({{ $item->timelines->count() }})'"></span>
+                                            <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': open }" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
 
                             <!-- Timeline Steps -->
-                            <div class="mt-3 space-y-2 border-l-2 border-gray-300 pl-3">
+                            <div class="mt-3 space-y-2 border-l-2 border-gray-300 pl-3" @if($user->isAdmin()) x-show="open" @endif>
                                 @foreach($item->timelines as $log)
                                     <div>
                                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">

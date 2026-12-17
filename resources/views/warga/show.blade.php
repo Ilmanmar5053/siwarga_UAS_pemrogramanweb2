@@ -9,9 +9,21 @@
                     {{ $user->blok_rumah ?? '-' }} &bull; No. KK: {{ $user->no_kk ?? '-' }}
                 </p>
             </div>
-            <a href="{{ route('warga.index') }}" class="px-3 py-2 text-sm border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50">
-                &larr; Kembali
-            </a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('warga.index') }}" class="px-3 py-2 text-sm border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50">
+                    &larr; Kembali
+                </a>
+                <a href="{{ route('warga.edit', $user) }}" class="px-3 py-2 text-sm bg-gray-800 text-white rounded-md hover:bg-gray-700">
+                    Edit
+                </a>
+                <form action="{{ route('warga.destroy', $user) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data warga ini beserta anggota keluarga dan pengaduannya?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="px-3 py-2 text-sm bg-red-600 text-white rounded-md hover:bg-red-700">
+                        Hapus
+                    </button>
+                </form>
+            </div>
         </div>
     </x-slot>
 

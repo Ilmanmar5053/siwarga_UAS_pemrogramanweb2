@@ -52,6 +52,7 @@
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead class="bg-gray-50">
                             <tr>
+                                <th class="px-4 py-3 text-left font-medium text-gray-600">No</th>
                                 <th class="px-4 py-3 text-left font-medium text-gray-600">Kode Tiket</th>
                                 <th class="px-4 py-3 text-left font-medium text-gray-600">Judul &amp; Lokasi</th>
                                 <th class="px-4 py-3 text-left font-medium text-gray-600">Kategori</th>
@@ -66,6 +67,7 @@
                         <tbody class="divide-y divide-gray-200 bg-white">
                             @forelse($pengaduan as $item)
                                 <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ $pengaduan->firstItem() + $loop->index }}</td>
                                     <td class="px-4 py-3 font-mono text-xs text-gray-700 whitespace-nowrap">{{ $item->kode_tiket }}</td>
                                     <td class="px-4 py-3">
                                         <a href="{{ route('pengaduan.show', $item) }}" class="font-medium text-gray-900 hover:text-blue-600">
@@ -106,7 +108,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ Auth::user()->isAdmin() ? 7 : 6 }}" class="px-4 py-8 text-center text-gray-500">
+                                    <td colspan="{{ Auth::user()->isAdmin() ? 8 : 7 }}" class="px-4 py-8 text-center text-gray-500">
                                         Tidak ada data pengaduan yang ditemukan.
                                     </td>
                                 </tr>

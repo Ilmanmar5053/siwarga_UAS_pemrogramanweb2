@@ -26,6 +26,9 @@ Route::middleware('auth')->group(function () {
             ->name('pengaduan.update-status');
         Route::get('/warga', [WargaController::class, 'index'])->name('warga.index');
         Route::get('/warga/{user}', [WargaController::class, 'show'])->name('warga.show');
+        Route::get('/warga/{user}/edit', [WargaController::class, 'edit'])->name('warga.edit');
+        Route::put('/warga/{user}', [WargaController::class, 'update'])->name('warga.update');
+        Route::delete('/warga/{user}', [WargaController::class, 'destroy'])->name('warga.destroy');
     });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
