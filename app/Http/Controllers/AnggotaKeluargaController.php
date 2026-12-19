@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AnggotaKeluarga;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -18,6 +20,21 @@ class AnggotaKeluargaController extends Controller
             ->get();
 
         return view('anggota-keluarga.index', compact('anggota'));
+    }
+
+    public function exportPdf(Request $request): Response
+    {
+        $user = $request->user();
+        $anggota = $user->anggotaKeluarga()
+            ->orderBy('nama_lengkap')
+            ->get();
+
+        $pdf = Pdf::loadView('anggota-keluarga.pdf', [
+            'user' => $user,
+            'anggota' => $anggota,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->stream('laporan-anggota-keluarga.pdf');
     }
 
     public function create(): View

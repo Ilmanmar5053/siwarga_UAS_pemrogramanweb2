@@ -9,11 +9,16 @@
                     RT 009 / RW 006 Perum Puri Delta Kiara
                 </p>
             </div>
-            @if(Auth::user()->isWarga())
-                <a href="{{ route('pengaduan.create') }}" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 self-start sm:self-auto">
-                    + Buat Pengaduan Baru
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <a href="{{ route('pengaduan.export-pdf', request()->only(['search', 'status'])) }}" target="_blank" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50">
+                    Export PDF
                 </a>
-            @endif
+                @if(Auth::user()->isWarga())
+                    <a href="{{ route('pengaduan.create') }}" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
+                        + Buat Pengaduan Baru
+                    </a>
+                @endif
+            </div>
         </div>
     </x-slot>
 

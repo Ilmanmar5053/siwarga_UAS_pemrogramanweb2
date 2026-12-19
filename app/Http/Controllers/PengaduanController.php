@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Pengaduan;
 use App\Models\PengaduanTimeline;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -13,6 +16,29 @@ use Illuminate\View\View;
 class PengaduanController extends Controller
 {
     public function index(Request $request): View
+    {
+        $pengaduan = $this->filteredQuery($request)->latest()->paginate(10)->withQueryString();
+        $statusLabels = Pengaduan::STATUS_LABELS;
+
+        return view('pengaduan.index', compact('pengaduan', 'statusLabels'));
+    }
+
+    public function exportPdf(Request $request): Response
+    {
+        $user = $request->user();
+        $pengaduan = $this->filteredQuery($request)->latest()->get();
+
+        $pdf = Pdf::loadView('pengaduan.pdf', [
+            'pengaduan' => $pengaduan,
+            'user' => $user,
+            'filterStatus' => $request->string('status')->toString(),
+            'filterSearch' => $request->string('search')->toString(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->stream('laporan-pengaduan-rt009.pdf');
+    }
+
+    private function filteredQuery(Request $request): Builder
     {
         $user = $request->user();
         $query = Pengaduan::with('pelapor');
@@ -34,10 +60,7 @@ class PengaduanController extends Controller
             });
         }
 
-        $pengaduan = $query->latest()->paginate(10)->withQueryString();
-        $statusLabels = Pengaduan::STATUS_LABELS;
-
-        return view('pengaduan.index', compact('pengaduan', 'statusLabels'));
+        return $query;
     }
 
     public function create(): View

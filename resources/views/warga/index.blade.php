@@ -1,12 +1,22 @@
 <x-app-layout>
     <x-slot name="header">
-        <div>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Data Kepala Keluarga RT 009 / RW 006
-            </h2>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Perum Puri Delta Kiara, Kel. Kiara, Kec. Walantaka, Kota Serang, Banten
-            </p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                    Data Kepala Keluarga RT 009 / RW 006
+                </h2>
+                <p class="text-xs text-gray-500 mt-0.5">
+                    Perum Puri Delta Kiara, Kel. Kiara, Kec. Walantaka, Kota Serang, Banten
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <a href="{{ route('warga.export-pdf', request()->only(['search'])) }}" target="_blank" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50">
+                    Export PDF
+                </a>
+                <a href="{{ route('warga.create') }}" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
+                    + Tambah Warga
+                </a>
+            </div>
         </div>
     </x-slot>
 

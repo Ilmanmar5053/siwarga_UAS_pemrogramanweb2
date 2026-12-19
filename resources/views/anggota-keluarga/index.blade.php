@@ -9,9 +9,14 @@
                     Kepala Keluarga: {{ Auth::user()->name }} (No. KK: {{ Auth::user()->no_kk ?? '-' }} | {{ Auth::user()->blok_rumah ?? '-' }})
                 </p>
             </div>
-            <a href="{{ route('anggota-keluarga.create') }}" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
-                + Tambah Anggota
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('anggota-keluarga.export-pdf') }}" target="_blank" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50">
+                    Export PDF
+                </a>
+                <a href="{{ route('anggota-keluarga.create') }}" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
+                    + Tambah Anggota
+                </a>
+            </div>
         </div>
     </x-slot>
 

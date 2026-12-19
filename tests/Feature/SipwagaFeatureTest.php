@@ -192,4 +192,97 @@ class SipwagaFeatureTest extends TestCase
 
         $this->assertDatabaseMissing('users', ['id' => $warga->id]);
     }
+
+    public function test_admin_and_warga_can_export_pdf_reports(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $warga = User::factory()->create(['role' => User::ROLE_WARGA]);
+
+        Pengaduan::create([
+            'user_id' => $warga->id,
+            'kode_tiket' => 'ADU-202612-099',
+            'judul' => 'Jalan Berlubang Blok B3',
+            'kategori' => 'Infrastruktur & Jalan',
+            'lokasi_kejadian' => 'Depan Blok B3 No. 2',
+            'isi_laporan' => 'Mohon perbaikan jalan berlubang.',
+            'status' => Pengaduan::STATUS_DIAJUKAN,
+        ]);
+
+        // Both roles can export pengaduan PDF
+        $this->actingAs($admin)
+            ->get(route('pengaduan.export-pdf'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->actingAs($warga)
+            ->get(route('pengaduan.export-pdf'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        // Admin can export warga PDF, warga cannot
+        $this->actingAs($admin)
+            ->get(route('warga.export-pdf'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->actingAs($warga)
+            ->get(route('warga.export-pdf'))
+            ->assertForbidden();
+
+        // Warga can export anggota keluarga PDF
+        $this->actingAs($warga)
+            ->get(route('anggota-keluarga.export-pdf'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_admin_can_create_warga_with_anggota_keluarga(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $warga = User::factory()->create(['role' => User::ROLE_WARGA]);
+
+        // Warga cannot access admin create/store routes
+        $this->actingAs($warga)->get(route('warga.create'))->assertForbidden();
+        $this->actingAs($warga)->post(route('warga.store'), [])->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get(route('warga.create'))
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->post(route('warga.store'), [
+                'name' => 'Rahmat Hidayat',
+                'nik' => '3673041508850101',
+                'no_kk' => '3673041508120101',
+                'blok_rumah' => 'Blok D1 No. 08',
+                'no_hp' => '081234560101',
+                'email' => 'rahmat@warga.test',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+                'anggota' => [
+                    [
+                        'nik' => '3673041508850102',
+                        'nama_lengkap' => 'Siti Aminah',
+                        'hubungan_keluarga' => 'Istri',
+                        'jenis_kelamin' => 'P',
+                        'tanggal_lahir' => '1990-04-12',
+                        'pekerjaan' => 'Ibu Rumah Tangga',
+                    ],
+                    [
+                        'nik' => '3673041508850103',
+                        'nama_lengkap' => 'Rizky Hidayat',
+                        'hubungan_keluarga' => 'Anak',
+                        'jenis_kelamin' => 'L',
+                        'tanggal_lahir' => '2016-08-20',
+                        'pekerjaan' => 'Pelajar',
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('warga.index'));
+
+        $created = User::where('email', 'rahmat@warga.test')->first();
+        $this->assertNotNull($created);
+        $this->assertEquals(User::ROLE_WARGA, $created->role);
+        $this->assertCount(2, $created->anggotaKeluarga);
+    }
 }
